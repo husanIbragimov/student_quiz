@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     AI_OUTPUT_PRICE: Decimal = Decimal("0.50")
     AI_LONG_PROMPT_TOKENS: int = 100_000
     AI_LONG_PRICE_FACTOR: int = 5
+    AI_DAILY_LIMIT: int = 5  # generations per user
+    AI_DAILY_BUDGET_USD: Decimal = Decimal(20)  # of all users together
     # How long a document may be
     AI_MAX_PDF_PAGES: int = 100
     AI_MAX_CHARS: int = 200_000

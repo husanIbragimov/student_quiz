@@ -7,7 +7,7 @@ celery_app = Celery("app", broker=settings.CELERY_BROKER_URL)
 
 celery_app.conf.update(
     # Tasks live in src/apps/<app>/tasks.py and src/services/tasks.py
-    include=["src.services.tasks", "src.apps.auth.tasks"],
+    include=["src.services.tasks", "src.apps.auth.tasks", "src.apps.ai.tasks"],
     timezone="UTC",
     task_ignore_result=True,
     # Reliability: a task is acknowledged only after it finished.
@@ -26,7 +26,10 @@ celery_app.conf.update(
     task_publish_retry_policy={"max_retries": 2, "interval_start": 0.2, "interval_max": 0.5},
     # Queues: slow work in its own queue does not block the rest.
     task_default_queue="default",
-    task_routes={"src.services.tasks.send_email": {"queue": "email"}},
+    task_routes={
+        "src.services.tasks.send_email": {"queue": "email"},
+        "src.apps.ai.tasks.generate": {"queue": "ai"},
+    },
     beat_schedule={
         "delete-unverified-users": {
             "task": "src.apps.auth.tasks.delete_unverified_users",
