@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from src.apps.attempt.router import router as attempt_router
 from src.apps.auth.auth_router import router as auth_router
 from src.apps.auth.user_router import router as user_router
 from src.apps.category.router import router as category_router
@@ -17,4 +18,5 @@ api_router.include_router(category_router)
 api_router.include_router(file_router)
 api_router.include_router(quiz_router)
 api_router.include_router(quiz_author_router)
+api_router.include_router(attempt_router)
 api_router.include_router(telegram_router)

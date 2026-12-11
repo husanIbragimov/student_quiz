@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     MAX_IMAGE_MB: int = 5
     MAX_FILE_MB: int = 20  # keep below client_max_body_size in docker/nginx/nginx.conf
 
+    # Quiz: the percent each grade starts from, everything below is 2
+    GRADE_LIMITS: dict[int, int] = {5: 86, 4: 71, 3: 56}
+
     # PostgreSQL
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: int = 5432
