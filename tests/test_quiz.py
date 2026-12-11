@@ -108,7 +108,14 @@ async def test_limits(api, make_quiz, monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "text", ["$\\href{javascript:1}{x}$", "$\\htmlData{a=1}{x}$", "a\x00b", "a" * 5001]
+    "text",
+    [
+        "$\\href{javascript:1}{x}$",
+        "$\\csname class\\endcsname{a}{x}$",
+        "$\\htmlData{a=1}{x}$",
+        "a\x00b",
+        "a" * 5001,
+    ],
 )
 async def test_bad_text(api, make_quiz, text):
     quiz = await make_quiz()

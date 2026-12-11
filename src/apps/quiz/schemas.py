@@ -8,7 +8,9 @@ from src.apps.quiz.rules import MAX_OPTIONS
 from src.common.schemas import PatchSchema, Schema
 
 # LaTeX commands that put links, attributes or CSS into the page.
-FORBIDDEN_LATEX = re.compile(r"\\(href|url|html\w*|class|cssId|style|includegraphics)(?![a-zA-Z])")
+FORBIDDEN_LATEX = re.compile(
+    r"\\(href|url|html\w*|class|cssId|csname|style|includegraphics)(?![a-zA-Z])"
+)
 
 
 def check_text(value: str) -> str:
