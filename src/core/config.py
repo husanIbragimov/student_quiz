@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".envs" / ".env", extra="ignore")
 
     # App
-    APP_NAME: str = "FastAPI Template"
+    APP_NAME: str = "Student Quiz"
     ENVIRONMENT: Literal["local", "test", "production"] = "local"
     CORS_ORIGINS: list[str] = []
     FRONTEND_URL: str = "http://localhost:3000"

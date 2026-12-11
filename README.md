@@ -1,8 +1,8 @@
-# FastAPI Template
+# Student Quiz: backend
 
-Kichik loyihadan boshlab katta loyihagacha o'sadigan FastAPI asosi.
+Talaba va abituriyentlar test tuzadigan, ulashadigan va yechadigan Telegram Mini App. Frontend alohida repoda: `../student-quiz-frontend`.
 
-**Ichida:** FastAPI, PostgreSQL (SQLAlchemy 2 async), Alembic, Redis, RabbitMQ, Celery, SMTP, JWT, Google auth, Docker, pytest.
+**Ichida:** FastAPI, PostgreSQL (SQLAlchemy 2 async), Alembic, Redis, RabbitMQ, Celery, Docker, pytest.
 
 ## Ishga tushirish
 
@@ -10,7 +10,6 @@ Faqat Docker kerak.
 
 ```bash
 make up          # hammasini ishga tushiradi (.envs/.env o'zi yaratiladi)
-make superuser   # admin yaratadi
 make test        # testlar
 make help        # boshqa buyruqlar
 ```
@@ -20,6 +19,26 @@ make help        # boshqa buyruqlar
 | http://localhost:8000/docs | API hujjati |
 | http://localhost:8025 | Mailpit: yuborilgan emaillar |
 | http://localhost:15672 | RabbitMQ paneli (app / app) |
+
+## Botni ulash
+
+1. `.envs/.env` da to'ldiring:
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`: @BotFather dan
+   - `TELEGRAM_WEBHOOK_SECRET`: `openssl rand -hex 32`
+   - `FRONTEND_URL`: `https://<domen>/dashbot/`
+2. Frontendni ishga tushiring: `../student-quiz-frontend` da `make site`. Domen 3000-portga qarasin.
+3. `make up`, keyin `make webhook url=https://<domen>`.
+4. Botga `/start` yozing va ilovani bir marta oching, keyin admin bo'ling: `make admin tg=<Telegram ID>`.
+
+@BotFather da botning Main Mini App manzilini `FRONTEND_URL` ga qo'ying: ulashilgan havolalar ilovani shu orqali ochadi.
+
+## Asosiy qoidalar
+
+- **Natijani faqat yechgan odam ko'radi**, test muallifi ham ko'rmaydi.
+- **Yechish paytida to'g'ri javob yuborilmaydi**: u faqat yakunlangan urinishda chiqadi.
+- **Baho:** 86% dan 5, 71% dan 4, 56% dan 3, pasti 2 (`GRADE_LIMITS`). Bir nechta javobli savolda hammasi to'g'ri belgilansa ball beriladi.
+- **Urinish testning nusxasini saqlaydi**: muallif testni o'zgartirsa, eski natijalar o'zgarmaydi.
+- **Qo'llanma, shartlar va maxfiylik matnlari** bazada, ilovaning admin bo'limida tahrirlanadi. Ommaga ochishdan oldin `[ega nomi]` va `[aloqa]` ni to'ldiring.
 
 ## Tuzilma
 
@@ -31,10 +50,14 @@ src/
 ├── core/                tizim asosi: config, database, redis, celery, xatolar, log
 ├── common/              umumiy kod: BaseModel, BaseRepository, pagination, rate limit
 ├── services/            umumiy servislar: jwt, password, cache, email, storage
-├── integrations/        tashqi tizimlar: google, smtp
+├── integrations/        tashqi tizimlar: telegram, google, smtp
 └── apps/                biznes logika, har app alohida papka
-    ├── auth/
-    ├── category/
+    ├── auth/            Telegram orqali kirish, taklif havolalari
+    ├── telegram/        bot: webhook va /start
+    ├── quiz/            test tuzish, umumiy ro'yxat, moderatsiya
+    ├── attempt/         yechish, baho, tarix, yulduzcha
+    ├── content/         qo'llanma va huquqiy matnlar
+    ├── category/        fanlar
     └── file/            fayl yuklash
 
 migrations/   baza migratsiyalari        docker/   Dockerfile, compose, nginx
@@ -123,7 +146,7 @@ Fayl nomi yuklangan vaqtga (UTC) almashtiriladi. Yangi papka: `src/apps/file/` d
 
 ## Production
 
-`.envs/.env` da parollar, `JWT_SECRET`, `CORS_ORIGINS`, `FRONTEND_URL`, SMTP va `GOOGLE_CLIENT_ID` ni to'ldiring.
+`.envs/.env` da parollar, `JWT_SECRET`, `CORS_ORIGINS`, `FRONTEND_URL`, `TELEGRAM_*` ni to'ldiring. Frontend reposi yonma-yon tursin (boshqa joyda bo'lsa: `FRONTEND_DIR`).
 
 ```bash
 make prod-up                                        # nginx 80-portda
