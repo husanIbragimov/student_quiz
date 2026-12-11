@@ -19,15 +19,22 @@ services:
   worker-email: *prod
   beat: *prod
 
+  # The Mini App, from its own repository next to this one.
+  frontend:
+    image: student-quiz-frontend:production
+    build: { context: "${FRONTEND_DIR:-../../student-quiz-frontend}" }
+    restart: unless-stopped
+
   nginx:
     image: nginx:alpine
     restart: unless-stopped
-    ports: ["80:80"]
+    ports: ["${HTTP_PORT:-80}:80"]
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - media:/srv/media:ro
     depends_on:
       api: { condition: service_healthy }
+      frontend: { condition: service_started }
 
 volumes:
   media:

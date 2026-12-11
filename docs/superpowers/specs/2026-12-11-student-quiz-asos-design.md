@@ -45,7 +45,7 @@ Telegram webhook ──► /api/v1/telegram/webhook
 - Backend shablon tartibida (`router → service → repository`). Yangi applar: `quiz`, `attempt`, `content`, `telegram`. Login va referal `auth` ichida.
 - Bot: webhook va mavjud `BaseClient` orqali; alohida bot jarayoni ham, yangi kutubxona ham kerak emas **(M)**. `/start` Mini App tugmasini yuboradi. Webhook `X-Telegram-Bot-Api-Secret-Token` bilan tekshiriladi.
 - Sozlamalar: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`.
-- nginx'da `/` hozir API'ga ketadi; endi React'ga ketadi. Kompyuterda Node yo'q, shuning uchun frontend Docker ichida ishga tushadi va yig'iladi.
+- Mini App'ning hamma sahifalari `/dashbot/` bilan boshlanadi, bot domen orqali ulanadi **(T)**. Kompyuterda Node yo'q, shuning uchun frontend Docker ichida ishga tushadi va yig'iladi.
 
 ### Hozirgi kodga ta'siri
 | Joy | O'zgarish |
