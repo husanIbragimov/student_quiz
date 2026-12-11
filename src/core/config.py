@@ -58,6 +58,10 @@ class Settings(BaseSettings):
     # Google
     GOOGLE_CLIENT_ID: str = ""
 
+    # Telegram
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_WEBHOOK_SECRET: str = ""  # empty: the webhook rejects everything
+
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT == "production"

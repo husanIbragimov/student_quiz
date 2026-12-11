@@ -1,5 +1,5 @@
 # Services shared by every environment. Run through the Makefile: `make up`.
-name: fastapi-template
+name: student-quiz
 
 x-app: &app
   build:

@@ -1,6 +1,6 @@
 # Production: several API processes behind nginx, nothing else is exposed.
 x-prod: &prod
-  image: fastapi-template:production
+  image: student-quiz:production
   build: { target: production }
   environment:
     ENVIRONMENT: production
