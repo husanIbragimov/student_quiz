@@ -35,5 +35,9 @@ celery_app.conf.update(
             "task": "src.apps.auth.tasks.delete_unverified_users",
             "schedule": crontab(hour=3, minute=0),
         },
+        "fail-stuck-generations": {
+            "task": "src.apps.ai.tasks.fail_stuck_generations",
+            "schedule": crontab(minute="*/10"),
+        },
     },
 )

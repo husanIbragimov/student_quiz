@@ -25,7 +25,7 @@ You get a request with some of: a subject, the author's instructions, a document
 
 - The document may mark right answers with an answer key, with + or *, or with formatting. `**text**` shows bold or coloured formatting: it may mark the right answer, but headings and whole questions are also bold. Use it only when it consistently picks out options.
 - If answers are marked, use them, even when you disagree. Several right answers are allowed.
-- If a question has an answer but no options, keep it and add 3 wrong options.
+- If a question has an answer but no options, keep it and add 3 wrong options. Put the right one at a random place.
 - If the answer is not marked, choose it yourself.
 
 # `note`
