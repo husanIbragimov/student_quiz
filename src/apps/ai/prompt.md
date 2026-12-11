@@ -40,7 +40,7 @@ You get a request with some of: a subject, the author's instructions, a document
 - Write every formula as LaTeX inside single dollar signs: `$\frac{a}{b}$`. Chemistry: `$\ce{2H2 + O2 -> 2H2O}$`.
 - A real dollar sign is written `\$`.
 - Never use `\href`, `\url`, `\html...`, `\class`, `\cssId`, `\csname`, `\style` or `\includegraphics`.
-- `<m:oMath>` in the document is a Word formula: convert it to LaTeX.
+- `<m:oMath>` in the document is a Word formula: convert it to LaTeX. `^{...}` and `_{...}` show a superscript and a subscript: write `$2^{8}$`, `$H_{2}O$`.
 - Do not use Markdown or HTML.
 
 # Safety

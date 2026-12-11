@@ -191,3 +191,105 @@ def test_pdf_broken(tmp_path):
     path = tmp_path / "a.pdf"
     path.write_bytes(b"%PDF-axlat")
     assert error_code(check_pdf, path) == "file_unreadable"
+
+
+# ---------- Meaning is kept ----------
+W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+
+def test_docx_powers_and_indexes(docx):
+    document = Document()
+    paragraph = document.add_paragraph("2")
+    paragraph.add_run("8").font.superscript = True
+    paragraph.add_run(" H")
+    paragraph.add_run("2").font.subscript = True
+    assert docx(document) == "2^{8} H_{2}"
+
+
+@pytest.mark.parametrize(
+    ("xml", "text"),
+    [
+        ('<w:sym w:font="Symbol" w:char="F061"/>', "α"),
+        ('<w:sym w:font="Symbol" w:char="F0AE"/>', "→"),
+        ('<w:sym w:font="Arial" w:char="03B2"/>', "β"),
+        ('<w:sym w:font="Wingdings" w:char="F0FC"/>', "[symbol]"),
+        ("<w:t>5</w:t><w:noBreakHyphen/><w:t>3</w:t>", "5-3"),
+        ("<w:t></w:t>", "α"),
+    ],
+)
+def test_docx_symbols(docx, xml, text):
+    document = Document()
+    document.add_paragraph()._p.append(parse_xml(f"<w:r {W}>{xml}</w:r>"))
+    assert docx(document) == text
+
+
+def test_docx_numbering(docx):
+    document = Document()
+    numbering = document.part.numbering_part.element
+    numbering.insert(
+        0,
+        parse_xml(
+            f'<w:abstractNum {W} w:abstractNumId="77">'
+            '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+            '<w:lvlText w:val="%1."/></w:lvl>'
+            '<w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="upperLetter"/>'
+            '<w:lvlText w:val="%2)"/></w:lvl>'
+            '<w:lvl w:ilvl="2"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+            '<w:lvlText w:val=""/></w:lvl></w:abstractNum>'
+        ),
+    )
+    numbering.append(parse_xml(f'<w:num {W} w:numId="77"><w:abstractNumId w:val="77"/></w:num>'))
+    for text, level in [("s1", 0), ("a", 1), ("b", 1), ("s2", 0), ("c", 1), ("d", 2)]:
+        properties = document.add_paragraph(text)._p.get_or_add_pPr()
+        properties.append(
+            parse_xml(f'<w:numPr {W}><w:ilvl w:val="{level}"/><w:numId w:val="77"/></w:numPr>')
+        )
+    assert docx(document).split("\n") == ["1. s1", "A) a", "B) b", "2. s2", "A) c", "- d"]
+
+
+def test_docx_numbering_from_a_style(docx):
+    document = Document()
+    for text in ("bir", "ikki"):
+        document.add_paragraph(text, style="List Number")
+    assert docx(document).split("\n") == ["1. bir", "2. ikki"]
+
+
+def test_pptx_powers_and_numbering(tmp_path):
+    deck = Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    frame = slide.shapes.add_textbox(0, 0, Inches(1), Inches(1)).text_frame
+    frame.text = "x"
+    power = frame.paragraphs[0].add_run()
+    power.text = "2"
+    power._r.get_or_add_rPr().set("baseline", "30000")
+    for text in ("bir", "ikki"):
+        paragraph = frame.add_paragraph()
+        paragraph.text = text
+        paragraph._p.get_or_add_pPr().append(
+            parse_xml(
+                '<a:buAutoNum xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+                ' type="alphaUcParenR"/>'
+            )
+        )
+    deck.save(tmp_path / "a.pptx")
+    assert "x^{2}\nA) bir\nB) ikki" in read_text(tmp_path / "a.pptx")
+
+
+# ---------- Hostile files ----------
+def test_huge_xml_is_not_parsed(tmp_path, monkeypatch):
+    document = Document()
+    document.add_paragraph("salom")
+    document.save(tmp_path / "a.docx")
+    monkeypatch.setattr(documents, "MAX_XML_BYTES", 100)
+    assert error_code(read_text, tmp_path / "a.docx") == "file_unreadable"
+
+
+def test_xlsx_wide_rows_are_cheap(tmp_path, monkeypatch):
+    book = Workbook()
+    book.active["XFD1"] = "uzoq"
+    book.save(tmp_path / "a.xlsx")
+    seen = []
+    original = documents.cell_text
+    monkeypatch.setattr(documents, "cell_text", lambda cell: seen.append(1) or original(cell))
+    assert error_code(read_text, tmp_path / "a.xlsx") == "file_unreadable"
+    assert len(seen) <= 1000

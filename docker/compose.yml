@@ -44,6 +44,7 @@ services:
   worker-ai:
     <<: *app
     command: celery -A src.core.celery worker -Q ai --concurrency 2 --loglevel INFO
+    mem_limit: 2g # a hostile document must not take the memory of the database
     depends_on: *depends
 
   # Exactly one beat may run, otherwise periodic tasks start twice.

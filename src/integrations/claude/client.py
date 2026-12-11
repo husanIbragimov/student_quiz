@@ -34,7 +34,10 @@ class ClaudeClient:
     def generate(self, system: str, text: str, pdf: bytes | None = None) -> AiResult:
         try:
             with self._stream(**self._request(system, text, pdf)) as stream:
-                message = stream.get_final_message()
+                try:
+                    message = stream.get_final_message()
+                except Exception as error:  # also the time limit of the task
+                    return self._cut_result(stream, error)
         except anthropic.APIStatusError as error:
             logger.error("Claude rejected the request: %s %s", error.status_code, error.message)
             raise ClaudeError from error
@@ -43,6 +46,24 @@ class ClaudeClient:
             raise ClaudeError from error
 
         quiz, failure = self._parse(message)
+        return self._result(message, message.usage.output_tokens, quiz, failure)
+
+    def _cut_result(self, stream: Any, error: Exception) -> AiResult:
+        """Whatever Claude wrote before the connection broke is billed too."""
+        try:
+            message = stream.current_message_snapshot
+        except AssertionError:  # nothing was written yet
+            raise error from None
+        logger.error("Claude's answer was cut: %r", error)
+        written = sum(len(block.text) for block in message.content if block.type == "text")
+        # The real number comes at the very end, so this one is an estimate.
+        output_tokens = max(message.usage.output_tokens, written // 4)
+        return self._result(message, output_tokens, None, "ai_failed")
+
+    @staticmethod
+    def _result(
+        message: Any, output_tokens: int, quiz: AiQuiz | None, failure: str | None
+    ) -> AiResult:
         usage = message.usage
         input_tokens = sum(
             count or 0
@@ -57,8 +78,8 @@ class ClaudeClient:
             error=failure,
             model=message.model,
             input_tokens=input_tokens,
-            output_tokens=usage.output_tokens,
-            cost_usd=cost(input_tokens, usage.output_tokens),
+            output_tokens=output_tokens,
+            cost_usd=cost(input_tokens, output_tokens),
         )
 
     def _stream(self, **request: Any):

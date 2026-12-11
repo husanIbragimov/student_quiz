@@ -15,7 +15,9 @@ services:
       --proxy-headers --forwarded-allow-ips='*'
     volumes: [media:/app/media, private:/app/private]
   migrate: *prod
-  worker: *prod
+  worker:
+    <<: *prod
+    volumes: [private:/app/private] # it deletes the documents of stuck generations
   worker-email: *prod
   worker-ai:
     <<: *prod

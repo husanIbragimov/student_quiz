@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx2
 import pytest
+from celery.exceptions import SoftTimeLimitExceeded
 
 from src.core.config import settings
 from src.integrations.claude.client import ClaudeClient, ClaudeError
@@ -23,6 +24,21 @@ QUIZ = {
 }
 
 
+class FakeStream:
+    def __init__(self, sdk):
+        self.sdk = sdk
+
+    def get_final_message(self):
+        if self.sdk.cut_by:
+            raise self.sdk.cut_by
+        return self.sdk.message
+
+    @property
+    def current_message_snapshot(self):
+        assert self.sdk.started  # the SDK does the same
+        return self.sdk.message
+
+
 class FakeSdk:
     """Stands in for anthropic.Anthropic: remembers the request, returns the given answer."""
 
@@ -30,6 +46,7 @@ class FakeSdk:
         self.messages = SimpleNamespace(stream=self.stream)
         self.beta = SimpleNamespace(messages=SimpleNamespace(stream=self.beta_stream))
         self.request, self.used_beta, self.error = None, False, None
+        self.cut_by, self.started = None, True
         self.answer(json.dumps(QUIZ))
 
     def answer(self, text, stop_reason="end_turn", input_tokens=1000, output_tokens=200, **usage):
@@ -52,7 +69,7 @@ class FakeSdk:
         self.request = request
         if self.error:
             raise self.error
-        yield SimpleNamespace(get_final_message=lambda: self.message)
+        yield FakeStream(self)
 
     def beta_stream(self, **request):
         self.used_beta = True
@@ -184,3 +201,26 @@ def test_is_configured(monkeypatch):
     assert not ClaudeClient().is_configured
     monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", "key")
     assert ClaudeClient().is_configured
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        anthropic.APIConnectionError(request=REQUEST),
+        httpx2.RemoteProtocolError("cut"),
+        SoftTimeLimitExceeded(),
+    ],
+)
+def test_cut_answer_is_billed(client, sdk, error):
+    sdk.cut_by = error
+    sdk.answer("a" * 400, None, input_tokens=1000, output_tokens=1)
+    result = client.generate("s", "t")
+    assert (result.quiz, result.error) == (None, "ai_failed")
+    assert (result.input_tokens, result.output_tokens) == (1000, 100)  # an estimate
+    assert result.cost_usd > 0
+
+
+def test_cut_before_the_answer_started(client, sdk):
+    sdk.cut_by, sdk.started = anthropic.APIConnectionError(request=REQUEST), False
+    with pytest.raises(ClaudeError):
+        client.generate("s", "t")

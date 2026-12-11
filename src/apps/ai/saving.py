@@ -1,6 +1,7 @@
 """Writes the questions AI made into a quiz."""
 
 import random
+import re
 from collections.abc import Iterator
 
 from pydantic import ValidationError
@@ -14,6 +15,8 @@ from src.apps.quiz.schemas import QuestionIn
 from src.integrations.claude.schemas import AiQuestion, AiQuiz
 
 DEFAULT_TITLE = "AI test"
+# What is left of LaTeX when AI forgets to escape it in JSON: \frac becomes a form feed and "rac".
+CONTROL_CHARACTERS = re.compile(r"[\x00-\x09\x0b-\x1f]")
 
 
 class NoQuestionsError(Exception):
@@ -51,6 +54,8 @@ def build_questions(items: list[AiQuestion], max_new: int) -> Iterator[Question]
         try:
             data = QuestionIn.model_validate(item)
         except ValidationError:
+            continue
+        if any(CONTROL_CHARACTERS.search(part.text) for part in [data, *data.options]):
             continue
         options = [option.model_dump() for option in data.options]
         if is_new:

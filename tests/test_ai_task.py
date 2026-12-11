@@ -170,11 +170,14 @@ async def test_bad_questions_are_skipped(run, claude):
         ai_question(right=()),
         ai_question(size=11),
         ai_question(text="  "),
+        ai_question(text="narxi 5$"),
+        ai_question(text="$\frac{1}{2}$"),  # a form feed: AI forgot to escape \\frac
         ai_question(text="narxi \\$5"),
     ]
     generation = await run()
-    assert (generation.created_count, generation.skipped_count) == (1, 5)
-    assert [q.text for q in await questions(generation.quiz_id)] == ["narxi \\$5"]
+    assert (generation.created_count, generation.skipped_count) == (2, 6)
+    texts = [q.text for q in await questions(generation.quiz_id)]
+    assert texts == ["narxi 5$", "narxi \\$5"]
 
 
 async def test_two_right_answers(run, claude):
