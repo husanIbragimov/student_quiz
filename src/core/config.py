@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -30,7 +31,18 @@ class Settings(BaseSettings):
     # Quiz: the percent each grade starts from, everything below is 2
     GRADE_LIMITS: dict[int, int] = {5: 86, 4: 71, 3: 56}
 
-    # AI: how long a document may be
+    # AI (Claude): see .envs/.env.example
+    ANTHROPIC_API_KEY: str = ""
+    AI_MODEL: str = "claude-haiku-5-5"
+    AI_EFFORT: Literal["", "low", "medium", "high", "xhigh", "max"] = "medium"
+    AI_MAX_TOKENS: int = 64_000  # of one answer, thinking included
+    AI_REFUSAL_FALLBACK: bool = False
+    # Dollars per million tokens. Change them together with AI_MODEL.
+    AI_INPUT_PRICE: Decimal = Decimal("0.10")
+    AI_OUTPUT_PRICE: Decimal = Decimal("0.50")
+    AI_LONG_PROMPT_TOKENS: int = 100_000
+    AI_LONG_PRICE_FACTOR: int = 5
+    # How long a document may be
     AI_MAX_PDF_PAGES: int = 100
     AI_MAX_CHARS: int = 200_000
 

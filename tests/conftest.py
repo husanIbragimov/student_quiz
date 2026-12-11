@@ -11,6 +11,7 @@ os.environ["POSTGRES_DB"] = "app_test"
 os.environ["REDIS_URL"] = os.getenv("TEST_REDIS_URL", "redis://redis:6379/15")
 os.environ["TELEGRAM_BOT_TOKEN"] = "123456:test-bot-token"
 os.environ["TELEGRAM_BOT_USERNAME"] = "quiz_test_bot"
+os.environ["ANTHROPIC_API_KEY"] = "test-key"  # never the real one
 os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret")
 
 import psycopg
