@@ -1,11 +1,11 @@
 import asyncio
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from src.apps.auth.models import User
 from src.core.database import session_factory
-from src.models import File
+from src.models import File, Question
 from tests.conftest import question, sign_init_data
 
 
@@ -195,3 +195,15 @@ async def test_referral_falls_back_to_author(client, user, make_quiz):
 async def test_login_is_required(client):
     for path in ("/quizzes", "/quizzes/my", "/quizzes/1", "/quizzes/by-code/x"):
         assert (await client.get(path)).status_code == 401
+
+
+async def test_saving_a_question_clears_ai_note(api, make_quiz):
+    quiz = await make_quiz([question()])
+    async with session_factory() as session:
+        await session.execute(update(Question).values(ai_note="generated"))
+        await session.commit()
+    [made] = (await api("GET", f"/quizzes/{quiz['id']}")).json()["questions"]
+    assert made["ai_note"] == "generated"
+
+    saved = (await api("PUT", f"/questions/{made['id']}", question())).json()
+    assert saved["ai_note"] is None

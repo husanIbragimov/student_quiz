@@ -22,6 +22,14 @@ class QuizStatus(StrEnum):
     PUBLISHED = "published"
 
 
+class AiNote(StrEnum):
+    """What the author should check in a question made with AI."""
+
+    GENERATED = "generated"  # AI wrote the question
+    COMPLETED = "completed"  # AI added the answer or options to a question from a file
+    IMAGE_MISSING = "image_missing"  # the question relies on an image of the file
+
+
 class WithImage:
     """For models with `image_id` and `image`."""
 
@@ -72,6 +80,7 @@ class Question(WithImage, BaseModel):
     position: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
     image_id: Mapped[int | None] = mapped_column(ForeignKey("files.id", ondelete="SET NULL"))
+    ai_note: Mapped[str | None] = mapped_column(String(20))
 
     image: Mapped[File | None] = relationship(lazy="raise")
     options: Mapped[list["Option"]] = relationship(

@@ -1,5 +1,6 @@
 """Every model is imported here, so Alembic can see all tables."""
 
+from src.apps.ai.models import Generation
 from src.apps.attempt.models import Attempt, QuizRating
 from src.apps.auth.models import User
 from src.apps.category.models import Category
@@ -14,6 +15,7 @@ __all__ = [
     "Category",
     "ContentPage",
     "File",
+    "Generation",
     "Option",
     "Question",
     "Quiz",

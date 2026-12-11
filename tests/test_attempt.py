@@ -1,10 +1,10 @@
 import asyncio
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from src.core.database import session_factory
-from src.models import Attempt, Quiz
+from src.models import Attempt, Question, Quiz
 from tests.conftest import question
 
 
@@ -213,3 +213,10 @@ async def test_deleted_author_keeps_results(stranger, user, start, finish):
         await session.commit()
         assert await session.scalar(select(func.count()).select_from(Attempt)) == 1
         assert await session.scalar(select(Quiz.author_id)) is None
+
+
+async def test_ai_note_is_not_sent_to_solver(start):
+    async with session_factory() as session:
+        await session.execute(update(Question).values(ai_note="generated"))
+        await session.commit()
+    assert "ai_note" not in str(await start())

@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, Field, StringConstraints
 
-from src.apps.quiz.models import QuizStatus, Visibility
+from src.apps.quiz.models import AiNote, QuizStatus, Visibility
 from src.apps.quiz.rules import MAX_OPTIONS
 from src.common.schemas import PatchSchema, Schema
 
@@ -82,6 +82,7 @@ class QuestionOut(Schema):
     image: str | None = Field(validation_alias="image_url")
     options: list[OptionOut]
     problems: list[str]
+    ai_note: AiNote | None
 
 
 class QuizFields(Schema):

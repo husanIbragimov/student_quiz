@@ -135,6 +135,7 @@ class QuizService:
         if images and await self.quizzes.count_images(images, user.id) != len(images):
             raise ImageNotFoundError
         question.text, question.image_id = data.text, data.image_id
+        question.ai_note = None  # the author has checked it
         question.options = [
             Option(position=position, **option.model_dump())
             for position, option in enumerate(data.options, start=1)
