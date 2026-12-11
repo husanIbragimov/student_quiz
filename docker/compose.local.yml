@@ -1,0 +1,25 @@
+# Local development: code reload, open ports, Mailpit instead of a real SMTP server.
+x-local: &local
+  image: fastapi-template:local
+  build: { target: local }
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # own the files written to the mounted folder
+  volumes: [..:/app]
+
+services:
+  api:
+    <<: *local
+    command: uvicorn src.main:app --host 0.0.0.0 --reload --reload-dir src --no-access-log
+    ports: ["127.0.0.1:8000:8000"]
+  migrate: *local
+  worker: *local
+  worker-email: *local
+  beat: *local
+
+  db:
+    ports: ["127.0.0.1:5432:5432"]
+  rabbitmq:
+    ports: ["127.0.0.1:15672:15672"] # management UI
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:8025:8025"] # inbox UI

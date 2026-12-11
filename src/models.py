@@ -1,0 +1,8 @@
+"""Every model is imported here, so Alembic can see all tables."""
+
+from src.apps.auth.models import User
+from src.apps.category.models import Category
+from src.apps.file.models import File
+from src.common.models import Base
+
+__all__ = ["Base", "Category", "File", "User"]

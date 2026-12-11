@@ -1,0 +1,91 @@
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    """All settings, read from environment variables or .envs/.env."""
+
+    model_config = SettingsConfigDict(env_file=BASE_DIR / ".envs" / ".env", extra="ignore")
+
+    # App
+    APP_NAME: str = "FastAPI Template"
+    ENVIRONMENT: Literal["local", "test", "production"] = "local"
+    CORS_ORIGINS: list[str] = []
+    FRONTEND_URL: str = "http://localhost:3000"
+
+    # Files
+    MEDIA_DIR: Path = BASE_DIR / "media"
+    ASSETS_DIR: Path = BASE_DIR / "assets"
+    MAX_IMAGE_MB: int = 5
+    MAX_FILE_MB: int = 20  # keep below client_max_body_size in docker/nginx/nginx.conf
+
+    # PostgreSQL
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "app"
+    POSTGRES_PASSWORD: str = "app"
+    POSTGRES_DB: str = "app"
+    DB_POOL_SIZE: int = 5
+    DB_MAX_OVERFLOW: int = 5
+    DB_POOL_TIMEOUT: int = 10
+    DB_STATEMENT_TIMEOUT_MS: int = 15_000
+    DB_SLOW_QUERY_MS: int = 300
+
+    # Redis and RabbitMQ
+    REDIS_URL: str = "redis://localhost:6379/0"
+    CELERY_BROKER_URL: str = "amqp://app:app@localhost:5672//"
+
+    # JWT
+    JWT_SECRET: str
+    JWT_ACCESS_MINUTES: int = 15
+    JWT_REFRESH_DAYS: int = 30
+
+    # SMTP
+    SMTP_HOST: str = "localhost"
+    SMTP_PORT: int = 1025
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_TLS: Literal["none", "starttls", "ssl"] = "none"
+    EMAIL_FROM: str = "no-reply@example.com"
+
+    # Google
+    GOOGLE_CLIENT_ID: str = ""
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT == "production"
+
+    @property
+    def database_url(self) -> URL:
+        # psycopg 3 serves both the async API and the sync Celery workers.
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.POSTGRES_USER,
+            password=self.POSTGRES_PASSWORD,
+            host=self.POSTGRES_HOST,
+            port=self.POSTGRES_PORT,
+            database=self.POSTGRES_DB,
+        )
+
+    @model_validator(mode="after")
+    def check_jwt_secret(self) -> "Settings":
+        if len(self.JWT_SECRET) < 32:
+            raise ValueError("JWT_SECRET must be at least 32 characters")
+        if self.is_production and self.JWT_SECRET.startswith("change-me"):
+            raise ValueError("JWT_SECRET must be changed in production")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

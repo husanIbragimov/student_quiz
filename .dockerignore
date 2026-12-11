@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.envs
+.idea
+.vscode
+**/__pycache__
+.pytest_cache
+.ruff_cache
+media/*
+tests
+docker
+*.md

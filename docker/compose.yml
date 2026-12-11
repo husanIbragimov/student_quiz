@@ -1,0 +1,88 @@
+# Services shared by every environment. Run through the Makefile: `make up`.
+name: fastapi-template
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: docker/Dockerfile
+  env_file: ../.envs/.env
+  restart: unless-stopped
+
+x-depends: &depends
+  migrate: { condition: service_completed_successfully }
+  redis: { condition: service_healthy }
+  rabbitmq: { condition: service_healthy }
+
+services:
+  api:
+    <<: *app
+    depends_on: *depends
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health/live')"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+
+  migrate:
+    <<: *app
+    command: alembic upgrade head
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    command: celery -A src.core.celery worker -Q default --concurrency 2 --loglevel INFO
+    depends_on: *depends
+
+  worker-email:
+    <<: *app
+    command: celery -A src.core.celery worker -Q email --concurrency 2 --loglevel INFO
+    depends_on: *depends
+
+  # Exactly one beat may run, otherwise periodic tasks start twice.
+  beat:
+    <<: *app
+    command: celery -A src.core.celery beat --schedule /tmp/celerybeat --loglevel INFO
+    depends_on: *depends
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    # When full, keys closest to expiry (the cache) go first, refresh tokens last.
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-ttl
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq  # the data folder is named after the host
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes: [rabbitmq:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      start_period: 20s
+
+volumes:
+  db:
+  redis:
+  rabbitmq:
