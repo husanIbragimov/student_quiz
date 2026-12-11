@@ -1,7 +1,8 @@
 from src.apps.auth.exceptions import EmailTakenError, SelfActionError, UserNotFoundError
 from src.apps.auth.models import User
+from src.apps.auth.referral import app_link
 from src.apps.auth.repository import UserRepository
-from src.apps.auth.schemas import ProfileUpdate, UserCreate, UserOut, UserUpdate
+from src.apps.auth.schemas import MeOut, ProfileUpdate, UserCreate, UserOut, UserUpdate
 from src.common.schemas import Page, PageParams
 from src.core.database import SessionDep
 from src.services.password import hash_password
@@ -41,10 +42,20 @@ class UserService:
         await self.session.commit()
         return user
 
-    async def update_profile(self, user: User, data: ProfileUpdate) -> User:
+    async def me(self, user: User) -> MeOut:
+        profile = UserOut.model_validate(user).model_dump()
+        return MeOut(
+            **profile,
+            language=user.language,
+            theme=user.theme,
+            referral_link=app_link(f"r_{user.referral_code}"),
+            referral_count=await self.users.count_referrals(user.id),
+        )
+
+    async def update_profile(self, user: User, data: ProfileUpdate) -> MeOut:
         user = await self.users.update(user, data.changes())
         await self.session.commit()
-        return user
+        return await self.me(user)
 
     async def delete(self, user_id: int, admin: User) -> None:
         if user_id == admin.id:

@@ -1,0 +1,100 @@
+[
+  {
+    "kind": "guide",
+    "position": 1,
+    "title": {
+      "uz": "Test tuzish",
+      "ru": "Как создать тест",
+      "en": "Creating a quiz"
+    },
+    "body": {
+      "uz": "**Testlarim** bo‘limida **Yangi test** tugmasini bosing va testga nom bering.\n\n1. Savol qo‘shing: matn yozing, kerak bo‘lsa rasm qo‘ying.\n2. Kamida ikkita variant kiriting va to‘g‘risini belgilang. To‘g‘ri javob bir nechta bo‘lishi ham mumkin.\n3. **Chop etish** tugmasini bosing.\n\nTest avval faqat havola orqali ochiladi. Hamma topa olishi uchun sozlamalarda **Hammaga ochiq** ni tanlang.",
+      "ru": "В разделе **Мои тесты** нажмите **Новый тест** и дайте ему название.\n\n1. Добавьте вопрос: напишите текст и, если нужно, прикрепите картинку.\n2. Введите не меньше двух вариантов и отметьте правильный. Правильных ответов может быть несколько.\n3. Нажмите **Опубликовать**.\n\nСначала тест открывается только по ссылке. Чтобы его могли найти все, выберите в настройках **Доступен всем**.",
+      "en": "In **My quizzes** tap **New quiz** and give it a name.\n\n1. Add a question: write the text and attach a picture if you need one.\n2. Enter at least two options and mark the right one. There may be several right answers.\n3. Tap **Publish**.\n\nAt first a quiz opens only by its link. To let everyone find it, choose **Open to everyone** in its settings."
+    }
+  },
+  {
+    "kind": "guide",
+    "position": 2,
+    "title": {
+      "uz": "Formula yozish",
+      "ru": "Как писать формулы",
+      "en": "Writing formulas"
+    },
+    "body": {
+      "uz": "Savol yoki variant yonidagi **ƒx** tugmasini bosing. Klaviaturada Algebra, Analiz, Geometriya va Kimyo bo‘limlari bor.\n\n- Bo‘sh kataklar orasida strelkalar bilan yuring.\n- Tayyor formulani o‘zgartirish uchun ustiga bosing.\n- LaTeX bilsangiz, **LaTeX** tugmasi orqali yozing.",
+      "ru": "Нажмите **ƒx** рядом с вопросом или вариантом. На клавиатуре есть разделы «Алгебра», «Анализ», «Геометрия» и «Химия».\n\n- Между пустыми местами переходите стрелками.\n- Чтобы изменить готовую формулу, нажмите на неё.\n- Если вы знаете LaTeX, пишите через кнопку **LaTeX**.",
+      "en": "Tap **ƒx** next to a question or an option. The keyboard has Algebra, Calculus, Geometry and Chemistry sections.\n\n- Move between empty places with the arrows.\n- Tap a finished formula to change it.\n- If you know LaTeX, write it with the **LaTeX** button."
+    }
+  },
+  {
+    "kind": "guide",
+    "position": 3,
+    "title": {
+      "uz": "Test yechish va baho",
+      "ru": "Прохождение и оценка",
+      "en": "Solving and grades"
+    },
+    "body": {
+      "uz": "Test sahifasida **Boshlash** ni bosing. Javoblaringiz darhol saqlanadi: ilovani yopsangiz ham, keyin davom ettirasiz.\n\n“Bir nechta javob” yozuvi bo‘lsa, barcha to‘g‘ri variantlarni belgilang: bittasi qolib ketsa yoki ortig‘i belgilansa, ball berilmaydi.\n\n| Foiz | Baho |\n|---|---|\n| 86–100 | 5 |\n| 71–85 | 4 |\n| 56–70 | 3 |\n| 0–55 | 2 |\n\nYakunda testga yulduzcha qo‘yishingiz mumkin.",
+      "ru": "На странице теста нажмите **Начать**. Ответы сохраняются сразу: даже если закрыть приложение, можно продолжить позже.\n\nЕсли написано «несколько ответов», отметьте все правильные варианты: за пропущенный или лишний вариант балл не даётся.\n\n| Процент | Оценка |\n|---|---|\n| 86–100 | 5 |\n| 71–85 | 4 |\n| 56–70 | 3 |\n| 0–55 | 2 |\n\nВ конце можно оценить тест звёздами.",
+      "en": "Tap **Start** on the quiz page. Answers are saved at once: even if you close the app, you can continue later.\n\nIf it says “several answers”, mark every right option: a missing or an extra one gives no point.\n\n| Percent | Grade |\n|---|---|\n| 86–100 | 5 |\n| 71–85 | 4 |\n| 56–70 | 3 |\n| 0–55 | 2 |\n\nAt the end you can rate the quiz with stars."
+    }
+  },
+  {
+    "kind": "guide",
+    "position": 4,
+    "title": {
+      "uz": "Natijalar va tarix",
+      "ru": "Результаты и история",
+      "en": "Results and history"
+    },
+    "body": {
+      "uz": "**Tarix** bo‘limida yechgan testlaringiz turadi. Istalganini ochib, xatolaringizni ko‘rishingiz mumkin.\n\nNatijalaringizni faqat o‘zingiz ko‘rasiz: test muallifi ham ko‘ra olmaydi.",
+      "ru": "В разделе **История** хранятся пройденные вами тесты. Откройте любой, чтобы увидеть ошибки.\n\nСвои результаты видите только вы: автор теста их не видит.",
+      "en": "**History** keeps the quizzes you have solved. Open any of them to see your mistakes.\n\nOnly you see your results: not even the author of the quiz does."
+    }
+  },
+  {
+    "kind": "guide",
+    "position": 5,
+    "title": {
+      "uz": "Ulashish va taklif qilish",
+      "ru": "Поделиться и пригласить",
+      "en": "Sharing and inviting"
+    },
+    "body": {
+      "uz": "Testni **Ulashish** tugmasi orqali do‘stlaringizga yuboring. Havolangiz orqali ilovaga birinchi marta kirgan odam siz taklif qilgan hisoblanadi, test boshqa odamniki bo‘lsa ham.\n\nTaklif havolangiz va nechta odam taklif qilganingiz **Profil** bo‘limida.",
+      "ru": "Отправляйте тесты друзьям кнопкой **Поделиться**. Тот, кто впервые вошёл по вашей ссылке, считается приглашённым вами, даже если тест чужой.\n\nВаша ссылка и число приглашённых — в разделе **Профиль**.",
+      "en": "Send quizzes to friends with the **Share** button. Whoever first enters by your link counts as invited by you, even if the quiz is someone else’s.\n\nYour link and the number of people you invited are in **Profile**."
+    }
+  },
+  {
+    "kind": "terms",
+    "position": 1,
+    "title": {
+      "uz": "Foydalanish shartlari",
+      "ru": "Условия использования",
+      "en": "Terms of Use"
+    },
+    "body": {
+      "uz": "Ilovani **[ega nomi]** yuritadi. Aloqa: **[aloqa]**.\n\n1. **Hisob.** Ilovaga Telegram hisobingiz orqali kirasiz.\n2. **Siz joylagan testlar.** Ularning mazmuni uchun siz javobgarsiz. Faqat joylashga haqqingiz bor matn va rasmlardan foydalaning.\n3. **Taqiqlanadi:** qonunga zid, haqoratli yoki aldovchi mazmun, birovning shaxsiy ma’lumotlari, ilova ishiga xalaqit berish.\n4. **Moderatsiya.** Qoidani buzgan testni yashirishimiz, takrorlansa hisobni to‘xtatishimiz mumkin.\n5. **Kafolat.** Testlarni foydalanuvchilar tuzadi, shuning uchun javoblarning to‘g‘riligiga kafolat bermaymiz.\n6. **O‘zgarishlar.** Shartlar yangilansa, shu sahifada e’lon qilamiz.",
+      "ru": "Приложением управляет **[ega nomi]**. Связь: **[aloqa]**.\n\n1. **Аккаунт.** Вы входите через свой аккаунт Telegram.\n2. **Ваши тесты.** За их содержание отвечаете вы. Используйте только тексты и картинки, на которые у вас есть право.\n3. **Запрещено:** незаконное, оскорбительное или обманное содержание, чужие личные данные, помехи работе приложения.\n4. **Модерация.** Мы можем скрыть тест, нарушающий правила, а при повторении — приостановить аккаунт.\n5. **Гарантии.** Тесты создают пользователи, поэтому мы не гарантируем правильность ответов.\n6. **Изменения.** О новых условиях мы сообщим на этой странице.",
+      "en": "The app is run by **[ega nomi]**. Contact: **[aloqa]**.\n\n1. **Account.** You sign in with your Telegram account.\n2. **Your quizzes.** You are responsible for their content. Use only texts and pictures you have the right to use.\n3. **Not allowed:** illegal, abusive or deceptive content, other people’s personal data, disrupting the app.\n4. **Moderation.** We may hide a quiz that breaks the rules and suspend the account if it happens again.\n5. **No warranty.** Quizzes are made by users, so we cannot guarantee that the answers are right.\n6. **Changes.** New terms are announced on this page."
+    }
+  },
+  {
+    "kind": "privacy",
+    "position": 1,
+    "title": {
+      "uz": "Maxfiylik siyosati",
+      "ru": "Политика конфиденциальности",
+      "en": "Privacy Policy"
+    },
+    "body": {
+      "uz": "Ma’lumotlarni **[ega nomi]** saqlaydi. Aloqa: **[aloqa]**.\n\n**Nimani saqlaymiz**\n- Telegramdan: ID, ism, username va til\n- siz tuzgan testlar va yuklagan rasmlar\n- javoblaringiz, natijalaringiz va qo‘ygan baholaringiz\n- sizni kim taklif qilgani\n\nTelefon raqamingiz va yozishmalaringizni olmaymiz.\n\n**Kim ko‘radi**\n- Natija va xatolaringizni boshqa foydalanuvchilar ko‘rmaydi, test muallifi ham.\n- Testingizni ochganlar ismingizni muallif sifatida ko‘radi.\n- Testlaringizdagi rasmlar havolasini bilgan odamga ochiq.\n\n**O‘chirish.** Ma’lumotlaringizni o‘chirish uchun yuqoridagi manzilga yozing.",
+      "ru": "Данные хранит **[ega nomi]**. Связь: **[aloqa]**.\n\n**Что мы храним**\n- из Telegram: ID, имя, username и язык\n- созданные вами тесты и загруженные картинки\n- ваши ответы, результаты и оценки тестов\n- кто вас пригласил\n\nНомер телефона и переписку мы не получаем.\n\n**Кто это видит**\n- Ваши результаты и ошибки не видят другие пользователи, в том числе автор теста.\n- Те, кто открыл ваш тест, видят ваше имя как автора.\n- Картинки из ваших тестов доступны всем, у кого есть ссылка на них.\n\n**Удаление.** Чтобы удалить свои данные, напишите по указанному адресу.",
+      "en": "Your data is kept by **[ega nomi]**. Contact: **[aloqa]**.\n\n**What we keep**\n- from Telegram: ID, name, username and language\n- quizzes you create and pictures you upload\n- your answers, results and quiz ratings\n- who invited you\n\nWe do not receive your phone number or your chats.\n\n**Who sees it**\n- Other users, including the author of a quiz, do not see your results and mistakes.\n- People who open your quiz see your name as its author.\n- Pictures in your quizzes are open to anyone who has their link.\n\n**Deletion.** To delete your data, write to the contact above."
+    }
+  }
+]

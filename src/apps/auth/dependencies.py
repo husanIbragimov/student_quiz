@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from src.apps.auth.auth_service import AuthService
 from src.apps.auth.models import User
 from src.apps.auth.user_service import UserService
+from src.common.rate_limit import RateLimit
 from src.core.exceptions import ForbiddenError, UnauthorizedError
 
 AuthServiceDep = Annotated[AuthService, Depends()]
@@ -31,3 +32,10 @@ async def get_superuser(user: CurrentUser) -> User:
 
 
 Superuser = Annotated[User, Depends(get_superuser)]
+
+
+class UserRateLimit(RateLimit):
+    """Counts requests of each signed-in user, not of each IP."""
+
+    async def __call__(self, request: Request, user: CurrentUser) -> None:
+        await self.check(request, f"user:{user.id}")

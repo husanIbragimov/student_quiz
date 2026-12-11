@@ -1,3 +1,5 @@
+from sqlalchemy.exc import IntegrityError
+
 from src.apps.auth.exceptions import (
     EmailNotVerifiedError,
     EmailTakenError,
@@ -5,8 +7,11 @@ from src.apps.auth.exceptions import (
     UserInactiveError,
 )
 from src.apps.auth.models import User
+from src.apps.auth.referral import parse_start_param
 from src.apps.auth.repository import UserRepository
-from src.apps.auth.schemas import RegisterIn, TokenPair
+from src.apps.auth.schemas import LANGUAGES, RegisterIn, TokenPair
+from src.apps.auth.telegram_auth import InitData, verify_init_data
+from src.common.utils import utcnow
 from src.core.config import settings
 from src.core.database import SessionDep
 from src.core.redis import redis_client
@@ -58,6 +63,15 @@ class AuthService:
             user.google_id = google_user.google_id
             user.is_verified = True
             await self.session.commit()
+        return await self._sign_in(user)
+
+    async def login_with_telegram(self, init_data: str) -> TokenPair:
+        data = verify_init_data(init_data, settings.TELEGRAM_BOT_TOKEN, utcnow())
+        user = await self.users.get_by(telegram_id=data.telegram_id)
+        if user is None:
+            user = await self._create_telegram_user(data)
+        user.full_name, user.username = data.full_name, data.username
+        await self.session.commit()
         return await self._sign_in(user)
 
     # ---------- Tokens ----------
@@ -131,6 +145,32 @@ class AuthService:
         ttl = jwt_service.lifetimes[TokenType.REFRESH]
         await redis_client.set(self._refresh_key(payload), user.id, ex=ttl)
         return TokenPair(access_token=access, refresh_token=refresh)
+
+    async def _create_telegram_user(self, data: InitData) -> User:
+        language = (data.language_code or "").split("-")[0]
+        referrer = await self._find_referrer(data.start_param)
+        try:
+            return await self.users.create(
+                telegram_id=data.telegram_id,
+                language=language if language in LANGUAGES else LANGUAGES[0],
+                referred_by_id=referrer.id if referrer else None,
+                is_verified=True,  # Telegram vouches for them
+            )
+        except IntegrityError:
+            # The app opened twice at once: the other request has created the user.
+            await self.session.rollback()
+            user = await self.users.get_by(telegram_id=data.telegram_id)
+            if user is None:
+                raise
+            return user
+
+    async def _find_referrer(self, start_param: str | None) -> User | None:
+        link = parse_start_param(start_param)
+        if link.referral_code:
+            return await self.users.get_by(referral_code=link.referral_code)
+        if link.quiz_code:
+            return await self.users.get_quiz_author(link.quiz_code)
+        return None
 
     async def _get_token_owner(self, payload: dict) -> User:
         user = await self.users.get(int(payload["sub"]))

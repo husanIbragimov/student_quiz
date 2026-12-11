@@ -1,9 +1,16 @@
+import hashlib
+import hmac
+import json
 import os
+import time
+from urllib.parse import urlencode
 
 # Must run before src is imported: tests use their own database and Redis db.
 os.environ["ENVIRONMENT"] = "test"
 os.environ["POSTGRES_DB"] = "app_test"
 os.environ["REDIS_URL"] = os.getenv("TEST_REDIS_URL", "redis://redis:6379/15")
+os.environ["TELEGRAM_BOT_TOKEN"] = "123456:test-bot-token"
+os.environ["TELEGRAM_BOT_USERNAME"] = "quiz_test_bot"
 os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret")
 
 import psycopg
@@ -80,6 +87,27 @@ def auth_header(user: User) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def sign_init_data(
+    user: dict | None = None,
+    start_param: str | None = None,
+    auth_date: int | None = None,
+    token: str = "123456:test-bot-token",
+) -> str:
+    """Builds initData the way Telegram does."""
+    fields = {
+        "auth_date": str(auth_date or int(time.time())),
+        "query_id": "AAE",
+        "signature": "ed25519-signature",
+        "user": json.dumps({"id": 77, "first_name": "Ali"} | (user or {})),
+    }
+    if start_param:
+        fields["start_param"] = start_param
+    lines = "\n".join(f"{key}={fields[key]}" for key in sorted(fields))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    digest = hmac.new(secret, lines.encode(), hashlib.sha256).hexdigest()
+    return urlencode(fields | {"hash": digest})
+
+
 @pytest.fixture
 async def user(make_user):
     return await make_user()
@@ -101,3 +129,35 @@ def queries():
     event.listen(engine.sync_engine, "before_cursor_execute", collect)
     yield statements
     event.remove(engine.sync_engine, "before_cursor_execute", collect)
+
+
+def question(**changes) -> dict:
+    options = [{"text": "3"}, {"text": "4", "is_correct": True}]
+    return {"text": "$2+2$ = ?", "options": options} | changes
+
+
+@pytest.fixture
+def api(client, user):
+    """Calls the API as the author and returns the response."""
+
+    async def call(method: str, path: str, body: dict | None = None, as_user: User = user):
+        return await client.request(method, path, json=body, headers=auth_header(as_user))
+
+    return call
+
+
+@pytest.fixture
+def make_quiz(api):
+    async def make(questions=(), **values) -> dict:
+        quiz = (await api("POST", "/quizzes", {"title": "Matematika"} | values)).json()
+        for item in questions:
+            response = await api("POST", f"/quizzes/{quiz['id']}/questions", item)
+            assert response.status_code == 201, response.json()
+        return quiz
+
+    return make
+
+
+@pytest.fixture
+async def stranger(make_user):
+    return await make_user(email="stranger@example.com")

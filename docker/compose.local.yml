@@ -1,6 +1,6 @@
 # Local development: code reload, open ports, Mailpit instead of a real SMTP server.
 x-local: &local
-  image: fastapi-template:local
+  image: student-quiz:local
   build: { target: local }
   user: "${HOST_UID:-1000}:${HOST_GID:-1000}" # own the files written to the mounted folder
   volumes: [..:/app]

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, status
 from src.apps.auth.dependencies import AuthServiceDep, CurrentUser, Superuser, UserServiceDep
 from src.apps.auth.schemas import (
     ChangePasswordIn,
+    MeOut,
     ProfileUpdate,
     TokenPair,
     UserCreate,
@@ -17,12 +18,12 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 # ---------- Own profile ----------
 @router.get("/me")
-async def get_me(user: CurrentUser) -> UserOut:
-    return user
+async def get_me(user: CurrentUser, service: UserServiceDep) -> MeOut:
+    return await service.me(user)
 
 
 @router.patch("/me")
-async def update_me(data: ProfileUpdate, user: CurrentUser, service: UserServiceDep) -> UserOut:
+async def update_me(data: ProfileUpdate, user: CurrentUser, service: UserServiceDep) -> MeOut:
     return await service.update_profile(user, data)
 
 

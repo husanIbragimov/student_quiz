@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".envs" / ".env", extra="ignore")
 
     # App
-    APP_NAME: str = "FastAPI Template"
+    APP_NAME: str = "Student Quiz"
     ENVIRONMENT: Literal["local", "test", "production"] = "local"
     CORS_ORIGINS: list[str] = []
     FRONTEND_URL: str = "http://localhost:3000"
@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     ASSETS_DIR: Path = BASE_DIR / "assets"
     MAX_IMAGE_MB: int = 5
     MAX_FILE_MB: int = 20  # keep below client_max_body_size in docker/nginx/nginx.conf
+
+    # Quiz: the percent each grade starts from, everything below is 2
+    GRADE_LIMITS: dict[int, int] = {5: 86, 4: 71, 3: 56}
 
     # PostgreSQL
     POSTGRES_HOST: str = "localhost"
@@ -57,6 +60,11 @@ class Settings(BaseSettings):
 
     # Google
     GOOGLE_CLIENT_ID: str = ""
+
+    # Telegram
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_BOT_USERNAME: str = ""  # without @
+    TELEGRAM_WEBHOOK_SECRET: str = ""  # empty: the webhook rejects everything
 
     @property
     def is_production(self) -> bool:
