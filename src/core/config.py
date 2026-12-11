@@ -22,12 +22,17 @@ class Settings(BaseSettings):
 
     # Files
     MEDIA_DIR: Path = BASE_DIR / "media"
+    PRIVATE_DIR: Path = BASE_DIR / "private"  # files that are never served
     ASSETS_DIR: Path = BASE_DIR / "assets"
     MAX_IMAGE_MB: int = 5
     MAX_FILE_MB: int = 20  # keep below client_max_body_size in docker/nginx/nginx.conf
 
     # Quiz: the percent each grade starts from, everything below is 2
     GRADE_LIMITS: dict[int, int] = {5: 86, 4: 71, 3: 56}
+
+    # AI: how long a document may be
+    AI_MAX_PDF_PAGES: int = 100
+    AI_MAX_CHARS: int = 200_000
 
     # PostgreSQL
     POSTGRES_HOST: str = "localhost"
