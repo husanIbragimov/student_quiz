@@ -48,6 +48,15 @@ class QuizRepository(BaseRepository[Quiz]):
             .options(selectinload(Quiz.author), selectinload(Quiz.category))
         )
 
+    async def list_published(
+        self, params: PageParams, search: str | None
+    ) -> tuple[Sequence[Quiz], int]:
+        """For admins: hidden quizzes and those with only a link too."""
+        query = select(Quiz).where(Quiz.status == QuizStatus.PUBLISHED, Quiz.deleted_at.is_(None))
+        if search:
+            query = query.where(Quiz.title.icontains(search, autoescape=True))
+        return await self.paginate(query.order_by(Quiz.id.desc()), params)
+
     # ---------- Questions ----------
     async def get_questions(self, quiz_id: int) -> Sequence[Question]:
         query = self._questions().where(Question.quiz_id == quiz_id)

@@ -19,6 +19,7 @@ from src.apps.quiz.schemas import (
     QuizCreate,
     QuizDetail,
     QuizFields,
+    QuizHide,
     QuizOut,
     QuizUpdate,
 )
@@ -191,3 +192,23 @@ class PublicQuizService:
             author_name=quiz.author.full_name if quiz.author else None,
             is_mine=quiz.author_id == user.id,
         )
+
+
+class AdminQuizService:
+    """Keeps unsuitable quizzes out of sight."""
+
+    def __init__(self, session: SessionDep) -> None:
+        self.session = session
+        self.quizzes = QuizRepository(session)
+
+    async def list(self, params: PageParams, search: str | None) -> Page[QuizFields]:
+        quizzes, total = await self.quizzes.list_published(params, search)
+        return Page[QuizFields](items=quizzes, total=total, page=params.page, size=params.size)
+
+    async def hide(self, quiz_id: int, data: QuizHide) -> Quiz:
+        quiz = await self.quizzes.get(quiz_id)
+        if quiz is None:
+            raise QuizNotFoundError
+        quiz.is_hidden = data.is_hidden
+        await self.session.commit()
+        return quiz

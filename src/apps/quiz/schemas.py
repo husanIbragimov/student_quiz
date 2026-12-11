@@ -102,6 +102,11 @@ class QuizDetail(QuizOut):
     questions: list[QuestionOut]
 
 
+# ---------- Admin ----------
+class QuizHide(Schema):
+    is_hidden: bool
+
+
 # ---------- Everyone ----------
 class CategoryBrief(Schema):
     id: int
