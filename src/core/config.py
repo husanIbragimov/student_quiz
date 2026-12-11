@@ -60,6 +60,7 @@ class Settings(BaseSettings):
 
     # Telegram
     TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_BOT_USERNAME: str = ""  # without @
     TELEGRAM_WEBHOOK_SECRET: str = ""  # empty: the webhook rejects everything
 
     @property

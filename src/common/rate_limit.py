@@ -18,7 +18,10 @@ class RateLimit:
 
     async def __call__(self, request: Request) -> None:
         ip = request.client.host if request.client else "unknown"
-        key = f"rate:{request.scope['route'].path}:{ip}"
+        await self.check(request, ip)
+
+    async def check(self, request: Request, who: str) -> None:
+        key = f"rate:{request.scope['route'].path}:{who}"
         try:
             async with redis_client.pipeline(transaction=True) as pipe:
                 pipe.set(key, 0, ex=self.seconds, nx=True)

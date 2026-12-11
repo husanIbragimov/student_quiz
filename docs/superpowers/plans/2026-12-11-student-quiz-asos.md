@@ -174,15 +174,34 @@ Qarorlar: `snapshot` JSONB `{"title", "questions":[{"id","text","image","options
 - [ ] **Step 1: Yiqiladigan testlar**
 
 ```python
-@pytest.mark.parametrize(("correct", "total", "percent", "grade"), [
-    (25, 25, 100, 5), (86, 100, 86, 5), (85, 100, 85, 4), (71, 100, 71, 4), (70, 100, 70, 3),
-    (56, 100, 56, 3), (55, 100, 55, 2), (0, 3, 0, 2), (2, 3, 67, 3), (1, 200, 1, 2),
-])
+@pytest.mark.parametrize(
+    ("correct", "total", "percent", "grade"),
+    [
+        (25, 25, 100, 5),
+        (86, 100, 86, 5),
+        (85, 100, 85, 4),
+        (71, 100, 71, 4),
+        (70, 100, 70, 3),
+        (56, 100, 56, 3),
+        (55, 100, 55, 2),
+        (0, 3, 0, 2),
+        (2, 3, 67, 3),
+        (1, 200, 1, 2),
+    ],
+)
 def test_grade(correct, total, percent, grade): ...
 
-@pytest.mark.parametrize(("chosen", "points"), [
-    ([1, 2], 1), ([2, 1], 1), ([1], 0), ([1, 2, 3], 0), ([], 0),
-])
+
+@pytest.mark.parametrize(
+    ("chosen", "points"),
+    [
+        ([1, 2], 1),
+        ([2, 1], 1),
+        ([1], 0),
+        ([1, 2, 3], 0),
+        ([], 0),
+    ],
+)
 def test_multiple_answers(chosen, points): ...  # to'g'ri: 1 va 2
 ```
 

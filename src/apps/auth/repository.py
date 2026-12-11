@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 
 from src.apps.auth.models import User
 from src.common.repository import BaseRepository
@@ -22,3 +22,7 @@ class UserRepository(BaseRepository[User]):
                 )
             )
         return await self.paginate(query, params)
+
+    async def count_referrals(self, user_id: int) -> int:
+        query = select(func.count()).where(User.referred_by_id == user_id)
+        return await self.session.scalar(query) or 0

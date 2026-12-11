@@ -5,7 +5,7 @@ PROD    = $(COMPOSE) -f docker/compose.prod.yml
 export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
 
-.PHONY: help init up down logs migrate migration superuser webhook test lint format shell prod-up prod-down
+.PHONY: help init up down logs migrate migration superuser admin webhook test lint format shell prod-up prod-down
 
 help: ## Show all commands
 	@grep -E "^[a-z-]+:.*##" $(MAKEFILE_LIST) | sed -E "s/:.*## /\t/"
@@ -31,6 +31,9 @@ migrate: ## Apply migrations
 
 superuser: ## Create an admin
 	$(LOCAL) run --rm api python -m src.create_superuser
+
+admin: ## Make a Telegram user an admin: make admin tg=123456
+	$(LOCAL) run --rm api python -m src.make_admin $(tg)
 
 webhook: ## Connect the bot: make webhook url=https://example.com
 	$(LOCAL) run --rm --no-deps api python -m src.set_webhook $(url)

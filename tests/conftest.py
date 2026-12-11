@@ -1,9 +1,16 @@
+import hashlib
+import hmac
+import json
 import os
+import time
+from urllib.parse import urlencode
 
 # Must run before src is imported: tests use their own database and Redis db.
 os.environ["ENVIRONMENT"] = "test"
 os.environ["POSTGRES_DB"] = "app_test"
 os.environ["REDIS_URL"] = os.getenv("TEST_REDIS_URL", "redis://redis:6379/15")
+os.environ["TELEGRAM_BOT_TOKEN"] = "123456:test-bot-token"
+os.environ["TELEGRAM_BOT_USERNAME"] = "quiz_test_bot"
 os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret")
 
 import psycopg
@@ -78,6 +85,27 @@ def make_user():
 def auth_header(user: User) -> dict[str, str]:
     token = jwt_service.create(TokenType.ACCESS, user.id, user.token_version)
     return {"Authorization": f"Bearer {token}"}
+
+
+def sign_init_data(
+    user: dict | None = None,
+    start_param: str | None = None,
+    auth_date: int | None = None,
+    token: str = "123456:test-bot-token",
+) -> str:
+    """Builds initData the way Telegram does."""
+    fields = {
+        "auth_date": str(auth_date or int(time.time())),
+        "query_id": "AAE",
+        "signature": "ed25519-signature",
+        "user": json.dumps({"id": 77, "first_name": "Ali"} | (user or {})),
+    }
+    if start_param:
+        fields["start_param"] = start_param
+    lines = "\n".join(f"{key}={fields[key]}" for key in sorted(fields))
+    secret = hmac.new(b"WebAppData", token.encode(), hashlib.sha256).digest()
+    digest = hmac.new(secret, lines.encode(), hashlib.sha256).hexdigest()
+    return urlencode(fields | {"hash": digest})
 
 
 @pytest.fixture

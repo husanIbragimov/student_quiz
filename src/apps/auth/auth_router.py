@@ -8,57 +8,68 @@ from src.apps.auth.schemas import (
     RefreshIn,
     RegisterIn,
     ResetPasswordIn,
+    TelegramLoginIn,
     TokenIn,
     TokenPair,
     UserOut,
 )
 from src.common.rate_limit import RateLimit
 
-router = APIRouter(
-    prefix="/auth", tags=["auth"], dependencies=[Depends(RateLimit(times=10, seconds=60))]
-)
+router = APIRouter(prefix="/auth", tags=["auth"])
+strict = APIRouter(dependencies=[Depends(RateLimit(times=10, seconds=60))])
+# Every start of the app calls these, and a mobile network hides many users behind one IP.
+relaxed = APIRouter(dependencies=[Depends(RateLimit(times=600, seconds=60))])
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@strict.post("/register", status_code=status.HTTP_201_CREATED)
 async def register(data: RegisterIn, service: AuthServiceDep) -> UserOut:
     return await service.register(data)
 
 
-@router.post("/login")
+@strict.post("/login")
 async def login(data: LoginIn, service: AuthServiceDep) -> TokenPair:
     return await service.login(data.email, data.password)
 
 
-@router.post("/google")
+@strict.post("/google")
 async def login_with_google(data: GoogleLoginIn, service: AuthServiceDep) -> TokenPair:
     return await service.login_with_google(data.id_token)
 
 
-@router.post("/refresh")
+@relaxed.post("/telegram")
+async def login_with_telegram(data: TelegramLoginIn, service: AuthServiceDep) -> TokenPair:
+    return await service.login_with_telegram(data.init_data)
+
+
+@relaxed.post("/refresh")
 async def refresh(data: RefreshIn, service: AuthServiceDep) -> TokenPair:
     return await service.refresh(data.refresh_token)
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+@strict.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(data: RefreshIn, service: AuthServiceDep) -> None:
     await service.logout(data.refresh_token)
 
 
-@router.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
+@strict.post("/verify-email", status_code=status.HTTP_204_NO_CONTENT)
 async def verify_email(data: TokenIn, service: AuthServiceDep) -> None:
     await service.verify_email(data.token)
 
 
-@router.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
+@strict.post("/resend-verification", status_code=status.HTTP_204_NO_CONTENT)
 async def resend_verification(data: EmailIn, service: AuthServiceDep) -> None:
     await service.resend_verification(data.email)
 
 
-@router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
+@strict.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
 async def forgot_password(data: EmailIn, service: AuthServiceDep) -> None:
     await service.forgot_password(data.email)
 
 
-@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+@strict.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
 async def reset_password(data: ResetPasswordIn, service: AuthServiceDep) -> None:
     await service.reset_password(data.token, data.new_password)
+
+
+router.include_router(strict)
+router.include_router(relaxed)
