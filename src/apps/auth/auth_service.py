@@ -168,6 +168,8 @@ class AuthService:
         link = parse_start_param(start_param)
         if link.referral_code:
             return await self.users.get_by(referral_code=link.referral_code)
+        if link.quiz_code:
+            return await self.users.get_quiz_author(link.quiz_code)
         return None
 
     async def _get_token_owner(self, payload: dict) -> User:

@@ -45,7 +45,7 @@ lint: ## Check the code
 	$(LOCAL) run --rm --no-deps api sh -c "ruff check . && ruff format --check ."
 
 format: ## Format the code
-	$(LOCAL) run --rm --no-deps api sh -c "ruff check --fix . && ruff format ."
+	$(LOCAL) run --rm --no-deps api sh -c "ruff format . && ruff check --fix . && ruff format ."
 
 shell: ## Open a shell in the api container
 	$(LOCAL) exec api bash
