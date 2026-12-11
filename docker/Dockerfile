@@ -21,6 +21,6 @@ USER app
 # Production
 FROM base AS production
 COPY . .
-RUN mkdir -p media && chown app media
+RUN mkdir -p media private && chown app media private
 USER app
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

@@ -40,6 +40,12 @@ services:
     command: celery -A src.core.celery worker -Q email --concurrency 2 --loglevel INFO
     depends_on: *depends
 
+  # AI takes minutes, so it must not keep other tasks waiting.
+  worker-ai:
+    <<: *app
+    command: celery -A src.core.celery worker -Q ai --concurrency 2 --loglevel INFO
+    depends_on: *depends
+
   # Exactly one beat may run, otherwise periodic tasks start twice.
   beat:
     <<: *app

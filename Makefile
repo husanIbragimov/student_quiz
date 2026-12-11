@@ -21,7 +21,7 @@ down: ## Stop everything
 	$(LOCAL) down
 
 logs: ## Follow logs
-	$(LOCAL) logs -f api worker worker-email beat
+	$(LOCAL) logs -f api worker worker-email worker-ai beat
 
 migration: ## Create a migration: make migration m="add product"
 	$(LOCAL) run --rm api alembic revision --autogenerate -m "$(m)"

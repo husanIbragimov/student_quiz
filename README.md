@@ -50,12 +50,13 @@ src/
 ├── core/                tizim asosi: config, database, redis, celery, xatolar, log
 ├── common/              umumiy kod: BaseModel, BaseRepository, pagination, rate limit
 ├── services/            umumiy servislar: jwt, password, cache, email, storage
-├── integrations/        tashqi tizimlar: telegram, google, smtp
+├── integrations/        tashqi tizimlar: telegram, google, smtp, claude
 └── apps/                biznes logika, har app alohida papka
     ├── auth/            Telegram orqali kirish, taklif havolalari
     ├── telegram/        bot: webhook va /start
     ├── quiz/            test tuzish, umumiy ro'yxat, moderatsiya
     ├── attempt/         yechish, baho, tarix, yulduzcha
+    ├── ai/              AI bilan test tuzish
     ├── content/         qo'llanma va huquqiy matnlar
     ├── category/        fanlar
     └── file/            fayl yuklash
@@ -63,6 +64,7 @@ src/
 migrations/   baza migratsiyalari        docker/   Dockerfile, compose, nginx
 assets/       email shablonlari          .envs/    .env va .env.example
 media/        yuklangan fayllar          tests/    testlar
+private/      AI uchun yuklangan fayllar (ommaga ochiq emas)
 ```
 
 ### So'rov yo'li
@@ -132,6 +134,17 @@ raise NotFoundError("Mahsulot topilmadi")
 
 Fayl nomi yuklangan vaqtga (UTC) almashtiriladi. Yangi papka: `src/apps/file/` dagi `Folder` va `ALLOWED_TYPES` ga qo'shing.
 
+## AI bilan test tuzish
+
+`.envs/.env` da `ANTHROPIC_API_KEY` ni to'ldiring ([kalit olish](https://platform.claude.com/settings/keys)) va `make up` qiling. Kalitsiz faqat shu bo'lim ishlamaydi.
+
+`POST /api/v1/ai/generations` (login kerak, `multipart/form-data`): `file` (PDF, DOCX, XLSX, PPTX), `prompt`, `category_id` dan kamida bittasi. Qo'shimcha: `quiz_id` (qoralamaga qo'shish), `count` (1–50), `language`. Javobdagi `id` bilan `GET /api/v1/ai/generations/{id}` ni har 3 soniyada so'rang: `done` bo'lsa, `quiz_id` qoralama testni ko'rsatadi.
+
+- **Model:** `AI_MODEL`. Almashtirganda narxlarni (`AI_INPUT_PRICE`, `AI_OUTPUT_PRICE`, `AI_LONG_PROMPT_TOKENS`) ham o'zgartiring: kunlik byudjet shu narxlar bilan hisoblanadi.
+- **Limit:** userga kuniga `AI_DAILY_LIMIT` ta (admin uchun cheksiz), hammaga birga `AI_DAILY_BUDGET_USD` dollar.
+- **Tekshirish muallifda:** AI tuzgan yoki to'ldirgan savolda `ai_note` turadi, muallif saqlagach yo'qoladi.
+- **Maxfiylik:** fayl va promptlar Anthropic'ga yuboriladi, buni maxfiylik matnida yozing. Fayl generatsiyadan keyin o'chiriladi.
+
 ## Tezlik va xotira himoyasi
 
 | Muammo | Himoya |
@@ -146,7 +159,7 @@ Fayl nomi yuklangan vaqtga (UTC) almashtiriladi. Yangi papka: `src/apps/file/` d
 
 ## Production
 
-`.envs/.env` da parollar, `JWT_SECRET`, `CORS_ORIGINS`, `FRONTEND_URL`, `TELEGRAM_*` ni to'ldiring. Frontend reposi yonma-yon tursin (boshqa joyda bo'lsa: `FRONTEND_DIR`).
+`.envs/.env` da parollar, `JWT_SECRET`, `CORS_ORIGINS`, `FRONTEND_URL`, `TELEGRAM_*`, `ANTHROPIC_API_KEY` ni to'ldiring. Frontend reposi yonma-yon tursin (boshqa joyda bo'lsa: `FRONTEND_DIR`).
 
 ```bash
 make prod-up                                        # nginx 80-portda

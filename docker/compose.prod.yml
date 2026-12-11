@@ -13,10 +13,13 @@ services:
       uvicorn src.main:app --host 0.0.0.0 --no-access-log
       --workers ${WEB_CONCURRENCY:-2} --timeout-keep-alive 75
       --proxy-headers --forwarded-allow-ips='*'
-    volumes: [media:/app/media]
+    volumes: [media:/app/media, private:/app/private]
   migrate: *prod
   worker: *prod
   worker-email: *prod
+  worker-ai:
+    <<: *prod
+    volumes: [private:/app/private] # the documents uploaded for AI
   beat: *prod
 
   # The Mini App, from its own repository next to this one.
@@ -38,3 +41,4 @@ services:
 
 volumes:
   media:
+  private: # never mounted into nginx

@@ -13,6 +13,7 @@ services:
   migrate: *local
   worker: *local
   worker-email: *local
+  worker-ai: *local
   beat: *local
 
   db:
